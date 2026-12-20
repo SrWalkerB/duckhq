@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import dev.srwalkerb.duckhq.ui.common.rememberDeviceScan
 import dev.srwalkerb.duckhq.ui.common.rememberFilePicker
 import dev.srwalkerb.duckhq.ui.common.rememberFolderPicker
 import dev.srwalkerb.duckhq.ui.components.AccentButton
@@ -28,6 +29,7 @@ import dev.srwalkerb.duckhq.ui.theme.DuckType
 fun OnboardingScreen(onFolderPicked: () -> Unit, onFileOpened: (Long) -> Unit) {
     val pickFolder = rememberFolderPicker(onFolderPicked)
     val pickFile = rememberFilePicker(onFileOpened)
+    val scanDevice = rememberDeviceScan(onFolderPicked)
     val c = Duck.colors
     Column(
         Modifier.fillMaxSize().background(c.card).systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp),
@@ -46,9 +48,19 @@ fun OnboardingScreen(onFolderPicked: () -> Unit, onFileOpened: (Long) -> Unit) {
         Spacer(Modifier.weight(1f).heightIn(min = 32.dp))
         Text("CBZ · CBR · PDF · pastas de imagens", style = DuckType.footnote, color = c.secondary)
         Spacer(Modifier.height(16.dp))
-        AccentButton("Escolher pasta", pickFolder, Modifier.fillMaxWidth())
+        AccentButton("Procurar no celular todo", scanDevice, Modifier.fillMaxWidth())
+        Spacer(Modifier.height(8.dp))
+        Text(
+            "O Android vai pedir acesso a todos os arquivos. Nada sai do celular.",
+            style = DuckType.footnote,
+            color = c.secondary,
+            textAlign = TextAlign.Center,
+        )
         Spacer(Modifier.height(4.dp))
-        TextAction("Abrir um arquivo", pickFile)
+        Row(horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxWidth()) {
+            TextAction("Escolher uma pasta", pickFolder)
+            TextAction("Abrir um arquivo", pickFile)
+        }
         Spacer(Modifier.height(16.dp))
     }
 }

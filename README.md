@@ -25,7 +25,7 @@ Cansei de abrir uma HQ no celular e receber "formato não encontrado". O DuckHQ 
 ## Recursos
 
 - **Formatos:** CBZ/ZIP, CBR/RAR (RAR4), PDF e pastas de imagens. O formato real é detectado pelo conteúdo do arquivo, não pela extensão.
-- **Biblioteca automática:** escolha uma ou mais pastas e o app encontra as HQs, gera as capas e agrupa por série.
+- **Biblioteca automática:** o app procura HQs no **celular todo** (Download, Documents, anexos do WhatsApp e do Telegram, cartão SD…) ou só nas pastas que você escolher. Ele gera as capas e agrupa tudo por série.
 - **Metadados:** lê o `ComicInfo.xml` quando existe. Quando não existe, entende o nome do arquivo (`[Grupo]Serie_01[2015].cbz`, `Serie #12 (2021).cbr`, `One Piece Cap 1050.cbz`…). Dá para editar tudo à mão.
 - **Leitor:** zoom com pinça e toque duplo, toque nas bordas para virar, modo **mangá** (direita para a esquerda) e **webtoon** (rolagem vertical), ajuste por largura, altura ou tela inteira, controle de brilho e tira de miniaturas.
 - **Progresso salvo** automaticamente: "Continuar lendo", lidas e não lidas, favoritas.
@@ -35,9 +35,25 @@ Cansei de abrir uma HQ no celular e receber "formato não encontrado". O DuckHQ 
 ## Capturas
 
 <p>
-  <img src="docs/screenshots/boas-vindas.png" width="240" alt="Tela de boas-vindas">
-  <img src="docs/screenshots/buscar.png" width="240" alt="Tela de busca">
+  <img src="docs/screenshots/biblioteca.png" width="240" alt="Biblioteca com Continuar lendo e séries">
+  <img src="docs/screenshots/leitor.png" width="240" alt="Leitor com miniaturas das páginas">
+  <img src="docs/screenshots/leitura-ajustes.png" width="240" alt="Ajustes de leitura: direção, ajuste da página e brilho">
 </p>
+<p>
+  <img src="docs/screenshots/serie.png" width="240" alt="Série com edições lidas e não lidas">
+  <img src="docs/screenshots/detalhes.png" width="240" alt="Detalhes da HQ com metadados do ComicInfo.xml">
+  <img src="docs/screenshots/tema-escuro.png" width="240" alt="Biblioteca no tema escuro">
+</p>
+<p>
+  <img src="docs/screenshots/boas-vindas.png" width="240" alt="Tela de boas-vindas">
+  <img src="docs/screenshots/ajustes.png" width="240" alt="Ajustes do app">
+</p>
+
+<sub>As HQs das capturas ("O Pato Mascarado", "Patrulha Lagoa"…) são de demonstração, feitas com o próprio mascote do app.</sub>
+
+## Sobre a permissão de arquivos
+
+Para procurar no celular todo, o Android pede o "Acesso a todos os arquivos". O DuckHQ só **lê** os arquivos para montar a biblioteca: não apaga, não altera e não envia nada para lugar nenhum (o app nem tem permissão de internet). Se preferir não dar essa permissão, use "Escolher uma pasta", que funciona sem ela.
 
 ## Como compilar
 

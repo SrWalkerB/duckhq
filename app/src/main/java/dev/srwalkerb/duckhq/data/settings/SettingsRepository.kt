@@ -17,6 +17,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 data class AppSettings(
     val folders: List<String> = emptyList(),
+    /** Procurar HQs em todo o armazenamento, não só nas pastas escolhidas. */
+    val deviceScan: Boolean = false,
     val autoScan: Boolean = true,
     val direction: ReadingDirection = ReadingDirection.LTR,
     val fit: PageFit = PageFit.WIDTH,
@@ -33,6 +35,7 @@ private val Context.dataStore by preferencesDataStore("settings")
 class SettingsRepository(private val context: Context) {
     private object Keys {
         val folders = stringSetPreferencesKey("folders")
+        val deviceScan = booleanPreferencesKey("device_scan")
         val autoScan = booleanPreferencesKey("auto_scan")
         val direction = stringPreferencesKey("direction")
         val fit = stringPreferencesKey("fit")
@@ -50,6 +53,7 @@ class SettingsRepository(private val context: Context) {
 
     private fun Preferences.toSettings() = AppSettings(
         folders = (this[Keys.folders] ?: emptySet()).sorted(),
+        deviceScan = this[Keys.deviceScan] ?: false,
         autoScan = this[Keys.autoScan] ?: true,
         direction = enumOr(this[Keys.direction], ReadingDirection.LTR),
         fit = enumOr(this[Keys.fit], PageFit.WIDTH),
@@ -65,6 +69,7 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun addFolder(uri: String) = context.dataStore.edit { it[Keys.folders] = (it[Keys.folders] ?: emptySet()) + uri }
     suspend fun removeFolder(uri: String) = context.dataStore.edit { it[Keys.folders] = (it[Keys.folders] ?: emptySet()) - uri }
+    suspend fun setDeviceScan(v: Boolean) = context.dataStore.edit { it[Keys.deviceScan] = v }
     suspend fun setAutoScan(v: Boolean) = context.dataStore.edit { it[Keys.autoScan] = v }
     suspend fun setDirection(v: ReadingDirection) = context.dataStore.edit { it[Keys.direction] = v.name }
     suspend fun setFit(v: PageFit) = context.dataStore.edit { it[Keys.fit] = v.name }

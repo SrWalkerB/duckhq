@@ -37,7 +37,7 @@ fun ScanningScreen(onDone: () -> Unit, onReview: (Long) -> Unit) {
         LazyColumn(contentPadding = PaddingValues(bottom = 120.dp)) {
             item { LargeTitle(if (done) "Pronto!" else "Organizando", Modifier.statusBarsPadding().padding(top = 20.dp)) }
             item {
-                scan.folderName?.let { Text("Pasta ${it}", style = DuckType.subhead, color = c.secondary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
+                scan.folderName?.let { Text(if (it == "Celular inteiro") "No celular todo" else "Pasta $it", style = DuckType.subhead, color = c.secondary, modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp)) }
                 Column(
                     Modifier.padding(16.dp).fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(c.card).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),

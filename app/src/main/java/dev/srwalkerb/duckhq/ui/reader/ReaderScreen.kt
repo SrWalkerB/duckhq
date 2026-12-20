@@ -19,7 +19,7 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBackIos
+import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -150,7 +150,7 @@ private fun ReaderContent(vm: ReaderViewModel, state: ReaderState, settings: App
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 Box(Modifier.size(44.dp).glass(CircleShape).clickable(onClick = onBack), contentAlignment = Alignment.Center) {
-                    Icon(Icons.AutoMirrored.Rounded.ArrowBackIos, "Voltar", tint = Color.White, modifier = Modifier.padding(start = 6.dp).size(20.dp))
+                    Icon(Icons.Rounded.ChevronLeft, "Voltar", tint = Color.White, modifier = Modifier.size(30.dp))
                 }
                 Column(
                     Modifier.weight(1f).height(44.dp).glass(RoundedCornerShape(22.dp)).clickable(onClick = onDetails),

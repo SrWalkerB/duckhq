@@ -16,6 +16,7 @@ import dev.srwalkerb.duckhq.data.db.MetadataSource
 import dev.srwalkerb.duckhq.data.metadata.ComicInfoParser
 import dev.srwalkerb.duckhq.data.metadata.FilenameParser
 import dev.srwalkerb.duckhq.data.settings.SettingsRepository
+import dev.srwalkerb.duckhq.data.storage.StorageAccess
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -63,9 +64,10 @@ class LibraryScanner(
     fun scanAll(): Job {
         job?.takeIf { it.isActive }?.let { return it }
         return scope.launch(Dispatchers.IO) {
-            val folders = settings.settings.first().folders
+            val s = settings.settings.first()
             _state.value = ScanState(running = true)
-            for (folder in folders) runCatching { scanFolder(Uri.parse(folder)) }
+            for (folder in s.folders) runCatching { scanFolder(Uri.parse(folder)) }
+            if (s.deviceScan && StorageAccess.hasAllFiles(context)) runCatching { scanDevice() }
             _state.update { it.copy(running = false, lastFinishedAt = System.currentTimeMillis()) }
         }.also { job = it }
     }
@@ -73,13 +75,14 @@ class LibraryScanner(
     suspend fun removeFolder(folder: String) = withContext(Dispatchers.IO) {
         dao.coversOf(folder).forEach { path -> path?.let { File(it).delete() } }
         dao.deleteSource(folder)
+        if (folder == StorageAccess.DEVICE_SOURCE) return@withContext
         runCatching {
             context.contentResolver.releasePersistableUriPermission(Uri.parse(folder), Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     }
 
     fun folderName(folder: String): String =
-        runCatching { DocumentFile.fromTreeUri(context, Uri.parse(folder))?.name }.getOrNull()
+        if (folder == StorageAccess.DEVICE_SOURCE) "Celular inteiro" else runCatching { DocumentFile.fromTreeUri(context, Uri.parse(folder))?.name }.getOrNull()
             ?: Uri.parse(folder).lastPathSegment?.substringAfterLast(':') ?: folder
 
     private suspend fun scanFolder(treeUri: Uri) {
@@ -87,7 +90,42 @@ class LibraryScanner(
         _state.update { it.copy(folderName = folderName(source)) }
         val candidates = mutableListOf<Candidate>()
         collect(treeUri, DocumentsContract.getTreeDocumentId(treeUri), candidates, depth = 0)
+        sync(source, candidates, skipEmpty = false)
+    }
 
+    /**
+     * Procura em todo o armazenamento. Entram CBZ e CBR; ZIP e RAR só se tiverem imagens.
+     * PDFs e pastas de imagens ficam de fora (o celular tem muitos que não são HQ):
+     * esses entram pelas pastas escolhidas.
+     */
+    private suspend fun scanDevice() {
+        val source = StorageAccess.DEVICE_SOURCE
+        _state.update { it.copy(folderName = folderName(source)) }
+        val found = mutableListOf<Candidate>()
+        StorageAccess.roots(context).forEach { walk(it, found, 0) }
+        val elsewhere = dao.fileKeysOutside(source).toHashSet()
+        sync(source, found.filter { "${it.name}|${it.size}" !in elsewhere }, skipEmpty = true)
+    }
+
+    private fun walk(dir: File, out: MutableList<Candidate>, depth: Int) {
+        if (depth > 12) return
+        val children = dir.listFiles() ?: return
+        for (f in children) {
+            val name = f.name
+            if (name.startsWith(".")) continue
+            if (f.isDirectory) {
+                // Android/data e Android/obb são de outros apps; Android/media guarda anexos (WhatsApp, Telegram).
+                if (depth == 0 && name == "Android") File(f, "media").takeIf { it.isDirectory }?.let { walk(it, out, depth + 2) }
+                else walk(f, out, depth + 1)
+            } else if (name.substringAfterLast('.', "").lowercase() in deviceExtensions) {
+                out += Candidate(Uri.fromFile(f), name, f.length(), f.lastModified(), false)
+            }
+        }
+    }
+
+    private val deviceExtensions = setOf("cbz", "cbr", "zip", "rar")
+
+    private suspend fun sync(source: String, candidates: List<Candidate>, skipEmpty: Boolean) {
         val existing = dao.fingerprints(source).associateBy { it.uri }
         _state.update { it.copy(total = it.total + candidates.size) }
 
@@ -100,7 +138,8 @@ class LibraryScanner(
                 _state.update { it.copy(processed = it.processed + 1) }
                 continue
             }
-            val saved = runCatching { process(c, source) }.getOrNull()
+            val ext = c.name.substringAfterLast('.', "").lowercase()
+            val saved = runCatching { process(c, source, skipEmpty = skipEmpty && (ext == "zip" || ext == "rar")) }.getOrNull()
             _state.update { s ->
                 val item = saved?.let { ScanItem(it.id, it.displayTitle, c.name, it.coverPath) }
                 when {
@@ -157,7 +196,7 @@ class LibraryScanner(
     }
 
     /** Lê uma HQ e grava/atualiza no banco, preservando progresso e edições manuais. */
-    private suspend fun process(c: Candidate, source: String?): ComicEntity {
+    private suspend fun process(c: Candidate, source: String?, skipEmpty: Boolean = false): ComicEntity? {
         val previous = dao.byUri(c.uri.toString())
         var format: ComicFormat? = if (c.isFolder) ComicFormat.FOLDER else null
         var pageCount = 0
@@ -176,6 +215,10 @@ class LibraryScanner(
             failed = true
         }
 
+        if (skipEmpty && (failed || pageCount == 0)) {
+            cover?.recycle()
+            return null
+        }
         val info = comicInfoXml?.let { ComicInfoParser.parse(it) }
         val parsed = FilenameParser.parse(c.name)
         val coverPath = cover?.let { saveCover(c.uri.toString(), c.lastModified, it) }
@@ -241,6 +284,6 @@ class LibraryScanner(
         }
         val existing = dao.byUri(uri.toString())
         if (existing != null && existing.sizeBytes == size && existing.pageCount > 0) return@withContext existing.id
-        process(Candidate(uri, name, size, size, false), null).id
+        requireNotNull(process(Candidate(uri, name, size, size, false), null)).id
     }
 }

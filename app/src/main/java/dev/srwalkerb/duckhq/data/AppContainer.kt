@@ -28,7 +28,7 @@ class AppContainer(context: Context) {
     fun onAppStart() {
         appScope.launch {
             val s = settings.settings.first()
-            if (s.autoScan && s.folders.isNotEmpty()) scanner.scanAll()
+            if (s.autoScan && (s.folders.isNotEmpty() || s.deviceScan)) scanner.scanAll()
         }
     }
 }

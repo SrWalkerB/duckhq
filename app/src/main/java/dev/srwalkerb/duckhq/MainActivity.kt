@@ -34,7 +34,7 @@ class MainActivity : ComponentActivity() {
             val settings by container.settings.settings.collectAsStateWithLifecycle(initialValue = null)
             val start by produceState<String?>(null) {
                 val s = container.settings.settings.first()
-                value = if (s.folders.isEmpty() && container.comics.count() == 0 && pendingOpen == null) Routes.ONBOARDING else Routes.MAIN
+                value = if (s.folders.isEmpty() && !s.deviceScan && container.comics.count() == 0 && pendingOpen == null) Routes.ONBOARDING else Routes.MAIN
             }
             val s = settings
             val st = start

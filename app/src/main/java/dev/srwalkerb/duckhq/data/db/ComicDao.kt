@@ -67,6 +67,10 @@ interface ComicDao {
     @Query("SELECT id, uri, lastModified, sizeBytes FROM comics WHERE sourceUri = :source")
     suspend fun fingerprints(source: String): List<Fingerprint>
 
+    /** "nome|tamanho" das HQs que vieram de outra origem, para não duplicar na busca no celular inteiro. */
+    @Query("SELECT fileName || '|' || sizeBytes FROM comics WHERE sourceUri IS NULL OR sourceUri != :source")
+    suspend fun fileKeysOutside(source: String): List<String>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(comic: ComicEntity): Long
 

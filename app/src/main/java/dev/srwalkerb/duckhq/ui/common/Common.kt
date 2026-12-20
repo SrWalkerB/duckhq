@@ -84,6 +84,42 @@ fun rememberFolderPicker(onPicked: () -> Unit = {}): () -> Unit {
     return { launcher.launch(null) }
 }
 
+/**
+ * Liga a busca no celular inteiro. No Android 11+ abre a tela do sistema
+ * "Acesso a todos os arquivos"; quando a pessoa volta com a permissão dada, começa a organizar.
+ */
+@Composable
+fun rememberDeviceScan(onStarted: () -> Unit = {}): () -> Unit {
+    val container = rememberContainer()
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val start = {
+        scope.launch {
+            container.settings.setDeviceScan(true)
+            container.scanner.scanAll()
+            onStarted()
+        }
+        Unit
+    }
+    val settingsLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        if (dev.srwalkerb.duckhq.data.storage.StorageAccess.hasAllFiles(context)) start()
+    }
+    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted) start()
+    }
+    return {
+        when {
+            dev.srwalkerb.duckhq.data.storage.StorageAccess.hasAllFiles(context) -> start()
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R -> {
+                val perApp = Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:" + context.packageName))
+                runCatching { settingsLauncher.launch(perApp) }
+                    .onFailure { runCatching { settingsLauncher.launch(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) } }
+            }
+            else -> permissionLauncher.launch(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+        }
+    }
+}
+
 val comicMimeTypes = arrayOf(
     "application/vnd.comicbook+zip", "application/x-cbz", "application/vnd.comicbook-rar", "application/x-cbr",
     "application/x-rar-compressed", "application/vnd.rar", "application/zip", "application/pdf", "application/octet-stream",

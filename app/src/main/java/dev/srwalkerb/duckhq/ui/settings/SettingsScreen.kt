@@ -25,6 +25,8 @@ import dev.srwalkerb.duckhq.data.settings.ThemeMode
 import dev.srwalkerb.duckhq.ui.common.AppInfo
 import dev.srwalkerb.duckhq.ui.common.duckViewModel
 import dev.srwalkerb.duckhq.ui.common.rememberFolderPicker
+import dev.srwalkerb.duckhq.ui.common.rememberDeviceScan
+import dev.srwalkerb.duckhq.data.storage.StorageAccess
 import dev.srwalkerb.duckhq.ui.components.*
 import dev.srwalkerb.duckhq.ui.theme.Duck
 import kotlinx.coroutines.flow.SharingStarted
@@ -41,6 +43,10 @@ class SettingsViewModel(val c: AppContainer) : ViewModel() {
         c.scanner.removeFolder(uri)
     }
     fun scanNow() = c.scanner.scanAll()
+    fun disableDeviceScan() = viewModelScope.launch {
+        c.settings.setDeviceScan(false)
+        c.scanner.removeFolder(StorageAccess.DEVICE_SOURCE)
+    }
     fun setAutoScan(v: Boolean) = viewModelScope.launch { c.settings.setAutoScan(v) }
     fun setDirection(v: ReadingDirection) = viewModelScope.launch { c.settings.setDirection(v) }
     fun setFit(v: PageFit) = viewModelScope.launch { c.settings.setFit(v) }
@@ -67,6 +73,7 @@ fun SettingsScreen(onBack: () -> Unit) {
     val s by vm.settings.collectAsStateWithLifecycle()
     val scan by vm.scan.collectAsStateWithLifecycle()
     val pickFolder = rememberFolderPicker()
+    val scanDevice = rememberDeviceScan()
     val context = LocalContext.current
     var confirmRemove by remember { mutableStateOf<String?>(null) }
     val c = Duck.colors
@@ -79,6 +86,11 @@ fun SettingsScreen(onBack: () -> Unit) {
             item {
                 SectionHeader("Biblioteca")
                 GroupedCard {
+                    SwitchRow(
+                        "Procurar no celular todo",
+                        settings.deviceScan && StorageAccess.hasAllFiles(context),
+                        { on -> if (on) scanDevice() else vm.disableDeviceScan() },
+                    )
                     settings.folders.forEachIndexed { i, folder ->
                         GroupRow(
                             vm.folderName(folder),
@@ -88,11 +100,11 @@ fun SettingsScreen(onBack: () -> Unit) {
                                     Icon(Icons.Rounded.RemoveCircleOutline, "Remover pasta", tint = c.secondary)
                                 }
                             },
-                            divider = i > 0,
+                            divider = true,
                             dividerStart = 52.dp,
                         )
                     }
-                    GroupRow("Adicionar pasta", titleColor = c.accentText, divider = settings.folders.isNotEmpty(), onClick = pickFolder)
+                    GroupRow("Adicionar pasta", titleColor = c.accentText, divider = true, onClick = pickFolder)
                     SwitchRow("Organizar ao abrir o app", settings.autoScan, vm::setAutoScan, divider = true)
                     GroupRow(
                         "Organizar agora",
@@ -102,6 +114,7 @@ fun SettingsScreen(onBack: () -> Unit) {
                         onClick = { if (!scan.running) vm.scanNow() },
                     )
                 }
+                SectionFooter("A busca no celular todo acha CBZ e CBR em qualquer pasta, inclusive anexos do WhatsApp e do Telegram. PDFs e pastas de imagens entram pelas pastas escolhidas.")
                 Spacer(Modifier.height(22.dp))
             }
             item {
