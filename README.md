@@ -1,0 +1,65 @@
+<p align="center">
+  <img src="docs/logo.png" width="160" alt="Logo do DuckHQ: um pato mascarado lendo uma HQ">
+</p>
+
+<h1 align="center">DuckHQ</h1>
+
+<p align="center">
+  Leitor e organizador de HQs, mangás e webtoons para Android.<br>
+  <b>Grátis, open source, sem anúncios e sem rastreamento.</b>
+</p>
+
+---
+
+## Por que existe
+
+Cansei de abrir uma HQ no celular e receber "formato não encontrado". O DuckHQ abre os formatos de quadrinhos mais comuns, organiza tudo sozinho em séries e lembra onde você parou.
+
+**É um app livre de verdade:**
+
+- 💸 **Grátis**, para sempre.
+- 🚫 **Sem anúncios**, sem compras dentro do app, sem assinatura.
+- 🔒 **Sem rastreamento**: não pede internet e não coleta nada. Seus arquivos não saem do celular.
+- 📖 **Código totalmente aberto** sob a licença MIT: leia, modifique, distribua e contribua.
+
+## Recursos
+
+- **Formatos:** CBZ/ZIP, CBR/RAR (RAR4), PDF e pastas de imagens. O formato real é detectado pelo conteúdo do arquivo, não pela extensão.
+- **Biblioteca automática:** escolha uma ou mais pastas e o app encontra as HQs, gera as capas e agrupa por série.
+- **Metadados:** lê o `ComicInfo.xml` quando existe. Quando não existe, entende o nome do arquivo (`[Grupo]Serie_01[2015].cbz`, `Serie #12 (2021).cbr`, `One Piece Cap 1050.cbz`…). Dá para editar tudo à mão.
+- **Leitor:** zoom com pinça e toque duplo, toque nas bordas para virar, modo **mangá** (direita para a esquerda) e **webtoon** (rolagem vertical), ajuste por largura, altura ou tela inteira, controle de brilho e tira de miniaturas.
+- **Progresso salvo** automaticamente: "Continuar lendo", lidas e não lidas, favoritas.
+- **Busca e filtros** por série, ano, grupo, formato e status.
+- Tema claro e escuro.
+
+## Capturas
+
+<p>
+  <img src="docs/screenshots/boas-vindas.png" width="240" alt="Tela de boas-vindas">
+  <img src="docs/screenshots/buscar.png" width="240" alt="Tela de busca">
+</p>
+
+## Como compilar
+
+Requisitos: JDK 17 ou mais novo e o Android SDK (API 36).
+
+```bash
+git clone https://github.com/SrWalkerB/duckhq.git
+cd duckhq
+./gradlew assembleDebug        # gera app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest    # testes do leitor de nomes de arquivo
+```
+
+Para instalar num aparelho conectado: `./gradlew installDebug`.
+
+## Tecnologias
+
+Kotlin, Jetpack Compose, Room, DataStore, Storage Access Framework, Coil e [junrar](https://github.com/junrar/junrar). Android 8.0 (API 26) ou mais novo.
+
+## Contribuindo
+
+Issues e pull requests são bem-vindos. Ideias no radar: suporte a RAR5/7z, EPUB, páginas duplas no modo paisagem e exportação de progresso.
+
+## Licença
+
+[MIT](LICENSE). Use como quiser.
