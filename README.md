@@ -13,6 +13,9 @@
 
 ## Baixar
 
+Site do projeto: **https://srwalkerb.github.io/duckhq/**
+
+
 Baixe o APK mais recente em **[Releases](https://github.com/SrWalkerB/duckhq/releases/latest)**, abra no celular e permita a instalação desta fonte quando o Android pedir. Funciona no Android 8.0 ou mais novo.
 
 ## Por que existe
@@ -30,6 +33,7 @@ Cansei de abrir uma HQ no celular e receber "formato não encontrado". O DuckHQ 
 
 - **Formatos:** CBZ/ZIP, CBR/RAR (RAR4), PDF e pastas de imagens. O formato real é detectado pelo conteúdo do arquivo, não pela extensão.
 - **Biblioteca automática:** o app procura HQs no **celular todo** (Download, Documents, anexos do WhatsApp e do Telegram, cartão SD…) ou só nas pastas que você escolher. Ele gera as capas e agrupa tudo por série.
+- **Ocultar** o que não é HQ: segure uma série ou edição e toque em Ocultar. Elas voltam em Ajustes › HQs ocultas.
 - **Metadados:** lê o `ComicInfo.xml` quando existe. Quando não existe, entende o nome do arquivo (`[Grupo]Serie_01[2015].cbz`, `Serie #12 (2021).cbr`, `One Piece Cap 1050.cbz`…). Dá para editar tudo à mão.
 - **Leitor:** zoom com pinça e toque duplo, toque nas bordas para virar, modo **mangá** (direita para a esquerda) e **webtoon** (rolagem vertical), ajuste por largura, altura ou tela inteira, controle de brilho e tira de miniaturas.
 - **Progresso salvo** automaticamente: "Continuar lendo", lidas e não lidas, favoritas.

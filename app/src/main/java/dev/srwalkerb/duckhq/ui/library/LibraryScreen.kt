@@ -2,6 +2,12 @@ package dev.srwalkerb.duckhq.ui.library
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -107,15 +113,20 @@ fun LibraryScreen(
                     }
                 }
             }
-            items(list, key = { it.series }) { s -> SeriesTile(s) { onOpenSeries(s) } }
+            items(list, key = { it.series }) { s -> SeriesTile(s, onHide = { vm.hideSeries(s.series) }) { onOpenSeries(s) } }
         }
     }
 }
 
 @Composable
-private fun SeriesTile(s: SeriesSummary, onClick: () -> Unit) {
+private fun SeriesTile(s: SeriesSummary, onHide: () -> Unit, onClick: () -> Unit) {
     val c = Duck.colors
-    Column(Modifier.clip(RoundedCornerShape(8.dp)).clickable(onClick = onClick), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    var menu by remember { mutableStateOf(false) }
+    Box {
+    DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+        DropdownMenuItem(text = { Text("Ocultar série") }, onClick = { menu = false; onHide() })
+    }
+    Column(Modifier.clip(RoundedCornerShape(8.dp)).combinedClickable(onLongClick = { menu = true }, onClick = onClick), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Box {
             CoverImage(s.coverPath, s.series, Modifier.fillMaxWidth())
             if (s.newCount > 0 && s.readCount + s.readingCount > 0) {
@@ -127,5 +138,6 @@ private fun SeriesTile(s: SeriesSummary, onClick: () -> Unit) {
         Spacer(Modifier.height(4.dp))
         Text(s.series, style = DuckType.footnote, fontWeight = FontWeight.SemiBold, color = c.label, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(editionsLabel(s.total), style = DuckType.caption, color = c.secondary)
+    }
     }
 }

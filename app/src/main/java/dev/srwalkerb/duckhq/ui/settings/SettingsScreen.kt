@@ -37,6 +37,7 @@ import kotlinx.coroutines.launch
 class SettingsViewModel(val c: AppContainer) : ViewModel() {
     val settings: StateFlow<AppSettings?> = c.settings.settings.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val scan = c.scanner.state
+    val hiddenCount: StateFlow<Int> = c.comics.observeHiddenCount().stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
     fun folderName(uri: String) = c.scanner.folderName(uri)
     fun removeFolder(uri: String) = viewModelScope.launch {
         c.settings.removeFolder(uri)
@@ -68,10 +69,11 @@ fun fitLabel(f: PageFit) = when (f) {
 }
 
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onHidden: () -> Unit) {
     val vm = duckViewModel { c, _ -> SettingsViewModel(c) }
     val s by vm.settings.collectAsStateWithLifecycle()
     val scan by vm.scan.collectAsStateWithLifecycle()
+    val hiddenCount by vm.hiddenCount.collectAsStateWithLifecycle()
     val pickFolder = rememberFolderPicker()
     val scanDevice = rememberDeviceScan()
     val context = LocalContext.current
@@ -113,8 +115,9 @@ fun SettingsScreen(onBack: () -> Unit) {
                         divider = true,
                         onClick = { if (!scan.running) vm.scanNow() },
                     )
+                    GroupRow("HQs ocultas", value = if (hiddenCount > 0) "$hiddenCount" else null, chevron = true, divider = true, onClick = onHidden)
                 }
-                SectionFooter("A busca no celular todo acha CBZ e CBR em qualquer pasta, inclusive anexos do WhatsApp e do Telegram. PDFs e pastas de imagens entram pelas pastas escolhidas.")
+                SectionFooter("A busca no celular todo acha CBZ e CBR em qualquer pasta, inclusive anexos do WhatsApp e do Telegram. PDFs e pastas de imagens entram pelas pastas escolhidas. Achou um .zip que não é HQ? Segure ele na biblioteca e toque em Ocultar.")
                 Spacer(Modifier.height(22.dp))
             }
             item {

@@ -247,6 +247,7 @@ class LibraryScanner(
             lastReadAt = previous?.lastReadAt,
             finished = previous?.finished ?: false,
             favorite = previous?.favorite ?: false,
+            hidden = previous?.hidden ?: false,
             addedAt = previous?.addedAt ?: System.currentTimeMillis(),
             metadataSource = when {
                 manual -> MetadataSource.MANUAL

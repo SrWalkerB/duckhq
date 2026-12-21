@@ -7,7 +7,14 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CollectionsBookmark
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -55,6 +62,8 @@ fun SeriesListScreen(bottomPadding: Dp, onOpenSeries: (SeriesSummary) -> Unit) {
                 SectionHeader((if (list.size == 1) "1 série" else "${list.size} séries") + " · " + "${editionsLabel(list.sumOf { it.total })}")
             }
             itemsIndexed(list, key = { _, s -> s.series }) { i, s ->
+                var menu by remember { mutableStateOf(false) }
+                Box {
                 GroupRow(
                     title = s.series,
                     subtitle = "${editionsLabel(s.total)} · ${seriesStatus(s)}",
@@ -65,8 +74,13 @@ fun SeriesListScreen(bottomPadding: Dp, onOpenSeries: (SeriesSummary) -> Unit) {
                     divider = i > 0,
                     dividerStart = 66.dp,
                     minHeight = 70.dp,
+                    onLongClick = { menu = true },
                     onClick = { onOpenSeries(s) },
                 )
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem(text = { Text("Ocultar série") }, onClick = { menu = false; vm.hideSeries(s.series) })
+                }
+                }
             }
         }
     }

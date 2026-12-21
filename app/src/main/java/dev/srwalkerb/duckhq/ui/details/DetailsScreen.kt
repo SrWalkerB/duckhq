@@ -65,6 +65,7 @@ class DetailsViewModel(private val c: AppContainer, val id: Long) : ViewModel() 
         )
     }
 
+    fun toggleHidden() = viewModelScope.launch { comic.value?.let { c.comics.setHidden(id, !it.hidden) } }
     fun toggleFavorite() = viewModelScope.launch { comic.value?.let { c.comics.setFavorite(id, !it.favorite) } }
     fun toggleRead() = viewModelScope.launch {
         val cur = comic.value ?: return@launch
@@ -201,7 +202,14 @@ fun DetailsScreen(id: Long, onBack: () -> Unit, onRead: (Long) -> Unit) {
                         titleColor = c.accentText,
                         onClick = { vm.toggleRead() },
                     )
+                    GroupRow(
+                        if (cm.hidden) "Mostrar na biblioteca" else "Ocultar da biblioteca",
+                        titleColor = if (cm.hidden) c.accentText else c.destructive,
+                        divider = true,
+                        onClick = { vm.toggleHidden(); if (!cm.hidden) onBack() },
+                    )
                 }
+                SectionFooter("Ocultar não apaga o arquivo. Ele continua no celular e volta pelos Ajustes, em HQs ocultas.")
             }
         }
     }

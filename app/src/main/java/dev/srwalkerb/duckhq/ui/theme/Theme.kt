@@ -31,6 +31,7 @@ data class DuckColors(
     val success: Color,
     val tabBar: Color,
     val isDark: Boolean,
+    val destructive: Color = Color(0xFFFF3B30),
 )
 
 val LightDuck = DuckColors(
@@ -65,6 +66,7 @@ val DarkDuck = DuckColors(
     success = Color(0xFF30D158),
     tabBar = Color(0xF5161618),
     isDark = true,
+    destructive = Color(0xFFFF453A),
 )
 
 val LocalDuckColors = staticCompositionLocalOf { LightDuck }

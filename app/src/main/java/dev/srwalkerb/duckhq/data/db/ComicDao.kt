@@ -9,7 +9,7 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ComicDao {
-    @Query("SELECT * FROM comics ORDER BY series COLLATE NOCASE, numberSort, fileName")
+    @Query("SELECT * FROM comics WHERE hidden = 0 ORDER BY series COLLATE NOCASE, numberSort, fileName")
     fun observeAll(): Flow<List<ComicEntity>>
 
     @Query("SELECT COUNT(*) FROM comics")
@@ -24,7 +24,7 @@ interface ComicDao {
     @Query("SELECT * FROM comics WHERE uri = :uri")
     suspend fun byUri(uri: String): ComicEntity?
 
-    @Query("SELECT * FROM comics WHERE series = :series ORDER BY numberSort, fileName")
+    @Query("SELECT * FROM comics WHERE series = :series AND hidden = 0 ORDER BY numberSort, fileName")
     fun observeSeries(series: String): Flow<List<ComicEntity>>
 
     @Query(
@@ -37,28 +37,29 @@ interface ComicDao {
                MIN(c.year) AS minYear,
                MAX(c.year) AS maxYear,
                MAX(COALESCE(c.lastReadAt, c.addedAt)) AS recent,
-               (SELECT c2.coverPath FROM comics c2 WHERE c2.series = c.series ORDER BY c2.numberSort, c2.fileName LIMIT 1) AS coverPath,
-               (SELECT c3.id FROM comics c3 WHERE c3.series = c.series ORDER BY c3.numberSort, c3.fileName LIMIT 1) AS firstId,
-               (SELECT c4.number FROM comics c4 WHERE c4.series = c.series ORDER BY c4.numberSort DESC LIMIT 1) AS firstNumber
+               (SELECT c2.coverPath FROM comics c2 WHERE c2.series = c.series AND c2.hidden = 0 ORDER BY c2.numberSort, c2.fileName LIMIT 1) AS coverPath,
+               (SELECT c3.id FROM comics c3 WHERE c3.series = c.series AND c3.hidden = 0 ORDER BY c3.numberSort, c3.fileName LIMIT 1) AS firstId,
+               (SELECT c4.number FROM comics c4 WHERE c4.series = c.series AND c4.hidden = 0 ORDER BY c4.numberSort DESC LIMIT 1) AS firstNumber
         FROM comics c
+        WHERE c.hidden = 0
         GROUP BY c.series
         ORDER BY recent DESC
         """
     )
     fun observeSeriesSummaries(): Flow<List<SeriesSummary>>
 
-    @Query("SELECT * FROM comics WHERE lastReadAt IS NOT NULL AND finished = 0 ORDER BY lastReadAt DESC")
+    @Query("SELECT * FROM comics WHERE lastReadAt IS NOT NULL AND finished = 0 AND hidden = 0 ORDER BY lastReadAt DESC")
     fun observeInProgress(): Flow<List<ComicEntity>>
 
-    @Query("SELECT * FROM comics WHERE finished = 1 ORDER BY lastReadAt DESC LIMIT 12")
+    @Query("SELECT * FROM comics WHERE finished = 1 AND hidden = 0 ORDER BY lastReadAt DESC LIMIT 12")
     fun observeRecentlyFinished(): Flow<List<ComicEntity>>
 
     @Query(
         """
         SELECT * FROM comics
-        WHERE series LIKE '%' || :q || '%' OR fileName LIKE '%' || :q || '%'
+        WHERE hidden = 0 AND (series LIKE '%' || :q || '%' OR fileName LIKE '%' || :q || '%'
            OR scanGroup LIKE '%' || :q || '%' OR writer LIKE '%' || :q || '%'
-           OR artist LIKE '%' || :q || '%' OR CAST(year AS TEXT) = :q
+           OR artist LIKE '%' || :q || '%' OR CAST(year AS TEXT) = :q)
         ORDER BY series COLLATE NOCASE, numberSort
         """
     )
@@ -88,6 +89,21 @@ interface ComicDao {
 
     @Query("UPDATE comics SET finished = 0, currentPage = 0, lastReadAt = NULL WHERE id = :id")
     suspend fun markUnread(id: Long)
+
+    @Query("SELECT * FROM comics WHERE hidden = 1 ORDER BY series COLLATE NOCASE, numberSort, fileName")
+    fun observeHidden(): Flow<List<ComicEntity>>
+
+    @Query("SELECT COUNT(*) FROM comics WHERE hidden = 1")
+    fun observeHiddenCount(): Flow<Int>
+
+    @Query("UPDATE comics SET hidden = :hidden WHERE id = :id")
+    suspend fun setHidden(id: Long, hidden: Boolean)
+
+    @Query("UPDATE comics SET hidden = 1 WHERE series = :series")
+    suspend fun hideSeries(series: String)
+
+    @Query("UPDATE comics SET hidden = 0 WHERE hidden = 1")
+    suspend fun unhideAll()
 
     @Query("DELETE FROM comics WHERE id IN (:ids)")
     suspend fun deleteIds(ids: List<Long>)

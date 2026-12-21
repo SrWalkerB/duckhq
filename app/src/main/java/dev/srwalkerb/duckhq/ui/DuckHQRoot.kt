@@ -55,6 +55,7 @@ import dev.srwalkerb.duckhq.ui.reader.ReaderScreen
 import dev.srwalkerb.duckhq.ui.scan.ScanningScreen
 import dev.srwalkerb.duckhq.ui.search.SearchScreen
 import dev.srwalkerb.duckhq.ui.series.SeriesScreen
+import dev.srwalkerb.duckhq.ui.settings.HiddenScreen
 import dev.srwalkerb.duckhq.ui.settings.SettingsScreen
 import dev.srwalkerb.duckhq.ui.theme.Duck
 import dev.srwalkerb.duckhq.ui.theme.isDarkFor
@@ -64,6 +65,7 @@ object Routes {
     const val SCANNING = "scanning"
     const val MAIN = "main"
     const val SETTINGS = "settings"
+    const val HIDDEN = "hidden"
     const val SERIES = "series/{name}"
     const val DETAILS = "details/{id}"
     const val READER = "reader/{id}"
@@ -125,7 +127,8 @@ fun DuckHQRoot(container: AppContainer, startDestination: String, theme: ThemeMo
             )
         }
         composable(Routes.MAIN) { MainTabs(nav, openSeries) }
-        composable(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.SETTINGS) { SettingsScreen(onBack = { nav.popBackStack() }, onHidden = { nav.navigate(Routes.HIDDEN) }) }
+        composable(Routes.HIDDEN) { HiddenScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.SERIES, arguments = listOf(navArgument("name") { type = NavType.StringType })) { entry ->
             val name = Uri.decode(entry.arguments?.getString("name").orEmpty())
             SeriesScreen(

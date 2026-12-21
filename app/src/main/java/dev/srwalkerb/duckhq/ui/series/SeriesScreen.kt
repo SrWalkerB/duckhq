@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.MoreHoriz
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Text
@@ -47,7 +51,19 @@ fun SeriesScreen(name: String, onBack: () -> Unit, onRead: (Long) -> Unit, onDet
     val readCount = issues.count { it.finished }
 
     Column(Modifier.fillMaxSize().background(c.bg)) {
-        BackBar("Voltar", onBack)
+        var topMenu by remember { mutableStateOf(false) }
+        BackBar("Voltar", onBack) {
+            Box {
+                IconButton({ topMenu = true }) { Icon(Icons.Rounded.MoreHoriz, "Mais opções", tint = c.accentText) }
+                DropdownMenu(expanded = topMenu, onDismissRequest = { topMenu = false }) {
+                    DropdownMenuItem(
+                        text = { Text("Ocultar série") },
+                        leadingIcon = { Icon(Icons.Rounded.VisibilityOff, null) },
+                        onClick = { topMenu = false; vm.hideAll(); onBack() },
+                    )
+                }
+            }
+        }
         LazyColumn(contentPadding = PaddingValues(bottom = 32.dp), modifier = Modifier.navigationBarsPadding()) {
             item {
                 Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -87,6 +103,7 @@ fun SeriesScreen(name: String, onBack: () -> Unit, onRead: (Long) -> Unit, onDet
                     onClick = { onRead(comic.id) },
                     onDetails = { onDetails(comic.id) },
                     onToggleRead = { if (comic.finished) vm.markUnread(comic.id) else vm.markRead(comic.id) },
+                    onHide = { vm.hide(comic.id) },
                 )
             }
         }
@@ -101,6 +118,7 @@ private fun IssueRow(
     onClick: () -> Unit,
     onDetails: () -> Unit,
     onToggleRead: () -> Unit,
+    onHide: () -> Unit,
 ) {
     var menu by remember { mutableStateOf(false) }
     Box(modifier) {
@@ -130,6 +148,7 @@ private fun IssueRow(
                 text = { Text(if (comic.finished) "Marcar como não lida" else "Marcar como lida") },
                 onClick = { menu = false; onToggleRead() },
             )
+            DropdownMenuItem(text = { Text("Ocultar") }, onClick = { menu = false; onHide() })
         }
     }
 }

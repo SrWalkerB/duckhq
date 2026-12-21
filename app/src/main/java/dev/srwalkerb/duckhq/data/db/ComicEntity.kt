@@ -40,6 +40,8 @@ data class ComicEntity(
     val hasComicInfo: Boolean,
     val coverPath: String?,
     val needsReview: Boolean,
+    /** Escondida da biblioteca pelo usuário (ex.: um .zip que não é HQ). */
+    @androidx.room.ColumnInfo(defaultValue = "0") val hidden: Boolean = false,
 ) {
     val displayTitle: String
         get() = if (number.isNullOrBlank()) series else "$series #${number.padStart(2, '0')}"

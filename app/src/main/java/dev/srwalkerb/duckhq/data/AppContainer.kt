@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.room.Room
 import dev.srwalkerb.duckhq.data.archive.ArchiveOpener
 import dev.srwalkerb.duckhq.data.db.AppDatabase
+import dev.srwalkerb.duckhq.data.db.MIGRATION_1_2
 import dev.srwalkerb.duckhq.data.scanner.LibraryScanner
 import dev.srwalkerb.duckhq.data.settings.SettingsRepository
 import kotlinx.coroutines.CoroutineScope
@@ -18,6 +19,7 @@ class AppContainer(context: Context) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     val database: AppDatabase = Room.databaseBuilder(appContext, AppDatabase::class.java, "duckhq.db")
+        .addMigrations(MIGRATION_1_2)
         .fallbackToDestructiveMigration(true)
         .build()
     val comics = database.comicDao()
