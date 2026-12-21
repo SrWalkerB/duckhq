@@ -11,6 +11,10 @@
 
 ---
 
+## Baixar
+
+Baixe o APK mais recente em **[Releases](https://github.com/SrWalkerB/duckhq/releases/latest)**, abra no celular e permita a instalação desta fonte quando o Android pedir. Funciona no Android 8.0 ou mais novo.
+
 ## Por que existe
 
 Cansei de abrir uma HQ no celular e receber "formato não encontrado". O DuckHQ abre os formatos de quadrinhos mais comuns, organiza tudo sozinho em séries e lembra onde você parou.
@@ -67,6 +71,8 @@ cd duckhq
 ```
 
 Para instalar num aparelho conectado: `./gradlew installDebug`.
+
+Para gerar um APK de release assinado, crie um `keystore.properties` na raiz (fora do git) com `storeFile`, `storePassword`, `keyAlias` e `keyPassword` e rode `./gradlew assembleRelease`. Sem esse arquivo, a release é assinada com a chave de debug.
 
 ## Tecnologias
 

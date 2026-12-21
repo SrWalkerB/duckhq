@@ -9,3 +9,6 @@ captures/
 .cxx/
 *.cbz
 *.cbr
+keystore.properties
+*.jks
+*.keystore
